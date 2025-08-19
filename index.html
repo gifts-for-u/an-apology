@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Forgive Me? 💗</title>
+    <style>
+      :root {
+        --bg: #fff7fb; /* soft pink background */
+        --primary: #ff4d8d; /* main accent */
+        --primary-700: #e63e7c;
+        --text: #2b2b2b;
+        --muted: #6b7280;
+        --card: #ffffff;
+        --ring: rgba(255, 77, 141, 0.35);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica,
+          Arial, "Apple Color Emoji", "Segoe UI Emoji";
+        background: var(--bg);
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow-x: hidden;
+      }
+      .app {
+        width: min(640px, 96vw);
+        margin: 24px auto;
+        position: relative;
+      }
+      /* Floating background hearts (subtle) */
+      .bg-hearts {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        overflow: hidden;
+        z-index: 0;
+      }
+      .heart {
+        position: absolute;
+        width: 16px;
+        height: 16px;
+        transform: rotate(45deg);
+        background: var(--ring);
+        top: 110%;
+        left: 50%;
+        animation: floatUp linear forwards;
+        box-shadow: 0 0 12px rgba(255, 77, 141, 0.15);
+      }
+      .heart::before,
+      .heart::after {
+        content: "";
+        position: absolute;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: var(--ring);
+      }
+      .heart::before {
+        left: -8px;
+      }
+      .heart::after {
+        top: -8px;
+      }
+      @keyframes floatUp {
+        to {
+          transform: translateY(-140vh) rotate(45deg);
+          opacity: 0;
+        }
+      }
+
+      /* Final surprise hearts animation */
+      .surprise-heart {
+        position: absolute;
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 24px;
+        animation: floatUpSurprise 6s linear infinite;
+        pointer-events: none;
+      }
+
+      @keyframes floatUpSurprise {
+        from {
+          transform: translateY(100vh) scale(0.5);
+          opacity: 0;
+        }
+        10% {
+          opacity: 1;
+        }
+        90% {
+          opacity: 1;
+        }
+        to {
+          transform: translateY(-10vh) scale(1.2);
+          opacity: 0;
+        }
+      }
+
+      /* Card / Panel */
+      .panel {
+        position: relative;
+        z-index: 1;
+        background: var(--card);
+        border-radius: 20px;
+        padding: 28px 22px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+      }
+      h1 {
+        margin: 0 0 6px;
+        font-size: clamp(24px, 5vw, 32px);
+        letter-spacing: 0.2px;
+      }
+      p.lead {
+        margin: 0.25rem 0 1rem;
+        color: var(--muted);
+        font-size: clamp(14px, 3.6vw, 16px);
+      }
+      .center {
+        text-align: center;
+      }
+      .btn-row {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 18px;
+      }
+      button {
+        appearance: none;
+        border: 0;
+        cursor: pointer;
+        font-weight: 600;
+        border-radius: 999px;
+        padding: 12px 18px;
+        font-size: 16px;
+        transition: transform 0.08s ease, box-shadow 0.2s ease,
+          background 0.2s ease;
+        box-shadow: 0 8px 20px rgba(255, 77, 141, 0.2);
+      }
+      .btn-primary {
+        background: var(--primary);
+        color: white;
+      }
+      .btn-primary:hover {
+        background: var(--primary-700);
+      }
+      .btn-ghost {
+        background: #ffe3ee;
+        color: #b31257;
+      }
+      .btn-ghost:hover {
+        background: #ffd1e4;
+      }
+      button:active {
+        transform: translateY(1px) scale(0.99);
+      }
+      /* The teasing No button movement */
+      .runner {
+        position: relative;
+      }
+      /* Hidden state utilities */
+      .hidden {
+        display: none;
+      }
+      /* Confetti container */
+      .fx {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 999;
+      }
+      /* Apology Deck */
+      .deck {
+        margin-top: 16px;
+      }
+      .card {
+        position: relative;
+        overflow: hidden;
+        text-align: center;
+        background: var(--card);
+        border-radius: 20px;
+        padding: 26px 20px;
+        border: 1px solid rgba(0, 0, 0, 0.06);
+        box-shadow: 0 14px 35px rgba(0, 0, 0, 0.08);
+        min-height: 180px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+      }
+      .msg {
+        font-size: clamp(16px, 4.5vw, 20px);
+        line-height: 1.6;
+      }
+      /* Card transition states */
+      .fade-slide-out {
+        animation: out 0.35s ease forwards;
+      }
+      .fade-slide-in {
+        animation: in 0.35s ease forwards;
+      }
+      @keyframes out {
+        to {
+          opacity: 0;
+          transform: translateY(16px);
+        }
+      }
+      @keyframes in {
+        from {
+          opacity: 0;
+          transform: translateY(-8px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      .nav {
+        margin-top: 14px;
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+      }
+      .counter {
+        margin-top: 8px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      /* Final Surprise Styles */
+      .final-surprise {
+        position: fixed;
+        inset: 0;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #ff9a9e, #fecfef);
+        z-index: 1000;
+        text-align: center;
+        color: white;
+      }
+
+      .final-surprise h1 {
+        font-size: clamp(32px, 8vw, 48px);
+        font-weight: bold;
+        text-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
+        animation: pulse 1.5s infinite;
+        margin: 0;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.1);
+        }
+      }
+
+      .surprise-hearts-container {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+      }
+
+      /* Music pill */
+      .music {
+        position: fixed;
+        bottom: 16px;
+        right: 16px;
+        z-index: 10;
+        background: #ffffff;
+        border: 1px solid rgba(0, 0, 0, 0.06);
+        border-radius: 999px;
+        padding: 10px 14px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+      }
+      .pill-btn {
+        background: var(--primary);
+        color: #fff;
+        border: 0;
+        border-radius: 999px;
+        padding: 8px 12px;
+        font-weight: 600;
+      }
+      /* Responsive tweaks */
+      @media (max-width: 480px) {
+        .btn-row {
+          gap: 10px;
+        }
+        button {
+          padding: 12px 16px;
+        }
+        .music {
+          left: 50%;
+          right: auto;
+          transform: translateX(-50%);
+          bottom: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Subtle floating background hearts -->
+    <div class="bg-hearts" aria-hidden="true" id="bgHearts"></div>
+    <main class="app">
+      <!-- Intro Panel: Forgive Me? -->
+      <section id="intro" class="panel center" aria-live="polite">
+        <h1>Forgive me, please? 🥺</h1>
+        <p class="lead">
+          Aku minta maaf. Maafin aku sayang, dan biarkan aku mencoba merayu kamu
+          dengan ini hihi
+        </p>
+        <div class="btn-row">
+          <button
+            id="yesBtn"
+            class="btn-primary"
+            aria-label="Yes, I forgive you"
+          >
+            Yes 💖
+          </button>
+          <button id="noBtn" class="btn-ghost runner" aria-label="No">
+            No 😝
+          </button>
+        </div>
+      </section>
+      <!-- Deck: Apology Cards (hidden until Yes) -->
+      <section id="deck" class="deck hidden" aria-live="polite">
+        <div class="card" id="card">
+          <div class="msg" id="msg">…</div>
+          <div class="nav">
+            <button id="prev" class="btn-ghost" aria-label="Previous message">
+              ⟵ Prev
+            </button>
+            <button id="next" class="btn-primary" aria-label="Next message">
+              Next ⟶
+            </button>
+          </div>
+          <div class="counter" id="counter"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Final Surprise Screen -->
+    <div class="final-surprise" id="finalSurprise">
+      <div>
+        <h1>Love u Sayang akuuuu❣️</h1>
+        <div
+          class="surprise-hearts-container"
+          id="surpriseHeartsContainer"
+        ></div>
+      </div>
+    </div>
+
+    <!-- Music control -->
+    <div class="music" role="region" aria-label="Music control">
+      <span id="musicState">Music: Off</span>
+      <button id="bgmBtn" class="pill-btn" aria-label="Play background music">
+        Play
+      </button>
+    </div>
+    <!-- Confetti/Hearts FX layer -->
+    <div class="fx" id="fx" aria-hidden="true"></div>
+    <!-- Audio (replace bgm.mp3 with your file name). Tip: keep it small and loopable. -->
+    <audio id="bgm" src="bgm.mp3" preload="auto" loop></audio>
+    <script>
+      // ========= Adjustable messages =========
+      // Edit this array to change how many cards & what they say.
+      const messages = [
+        "Aku bener-bener minta maaf. Aku seharusnya ga ngerespon hal yang ga penting dari cewe lain aku minta maafff",
+        "Aku minta maafff, aku gamau kita putus. Aku bersyukur punya kamu, kamu lebih dari cukup buat aku, aku sayang kamuuu",
+        "Aku ga kaya dulu dan aku gamau kaya dulu lagiii. Aku mau jadi lebih baik, aku mau jadi pasangan dan laki-laki yang baik buat kamu",
+        "Aku minta maaff juga soal yang tadi, aku ngebuat kamu ngerasa apa yang udah kamu kerjain tu sia-sia. tapi maksud aku bukan itu, karena yang aku maksud adalah nanti kamu tinggal pindahin apa yang udah aku buat ke word kamu tadi siang, bukan sebaliknyaaa",
+        "Mamas minta maaff sama dede, mamas gamau kehilangan dede, mamas maunya sama dede, mamas sayang dedeee💗",
+      ];
+      // ======== State ========
+      let idx = 0;
+      let noClicks = 0;
+      // ======== Elements ========
+      const intro = document.getElementById("intro");
+      const yesBtn = document.getElementById("yesBtn");
+      const noBtn = document.getElementById("noBtn");
+      const deck = document.getElementById("deck");
+      const card = document.getElementById("card");
+      const msgEl = document.getElementById("msg");
+      const prev = document.getElementById("prev");
+      const next = document.getElementById("next");
+      const counter = document.getElementById("counter");
+      const fx = document.getElementById("fx");
+      const bgm = document.getElementById("bgm");
+      const bgmBtn = document.getElementById("bgmBtn");
+      const musicState = document.getElementById("musicState");
+      const bgHearts = document.getElementById("bgHearts");
+      const finalSurprise = document.getElementById("finalSurprise");
+      const surpriseHeartsContainer = document.getElementById(
+        "surpriseHeartsContainer"
+      );
+
+      // ======== Helpers ========
+      function updateCard() {
+        msgEl.textContent = messages[idx];
+        counter.textContent = `${idx + 1} / ${messages.length}`;
+        prev.disabled = idx === 0;
+
+        // Check if we're at the last message
+        if (idx === messages.length - 1) {
+          next.textContent = "Finish 💖";
+          next.disabled = false;
+        } else {
+          next.textContent = "Next ⟶";
+          next.disabled = false;
+        }
+      }
+
+      function animateSwap(nextIndex) {
+        // slide out current
+        card.classList.remove("fade-slide-in");
+        card.classList.add("fade-slide-out");
+        card.addEventListener("animationend", function handler() {
+          card.removeEventListener("animationend", handler);
+          idx = nextIndex;
+          updateCard();
+          // slide in new
+          card.classList.remove("fade-slide-out");
+          void card.offsetWidth; // reflow
+          card.classList.add("fade-slide-in");
+        });
+      }
+
+      function showFinalSurprise() {
+        // Hide the deck
+        deck.classList.add("hidden");
+
+        // Show final surprise with animation
+        finalSurprise.style.display = "flex";
+
+        // Start the surprise hearts animation
+        launchSurpriseHearts();
+
+        // Add some confetti for extra effect
+        spawnConfetti(2000, 200);
+      }
+
+      function launchSurpriseHearts() {
+        // Create continuous heart animation like in the reference code
+        const heartInterval = setInterval(() => {
+          const heart = document.createElement("div");
+          heart.className = "surprise-heart";
+          heart.style.left = Math.random() * 100 + "vw";
+          heart.style.animationDuration = 4 + Math.random() * 3 + "s";
+          heart.textContent = "❤️";
+          surpriseHeartsContainer.appendChild(heart);
+
+          // Remove heart after animation completes
+          setTimeout(() => {
+            if (heart.parentNode) {
+              heart.remove();
+            }
+          }, 6000);
+        }, 300);
+
+        // Store interval ID so we can clear it if needed
+        window.surpriseHeartInterval = heartInterval;
+      }
+
+      function spawnConfetti(duration = 900, count = 120) {
+        // Minimal DOM confetti (div squares) + heart bursts
+        for (let i = 0; i < count; i++) {
+          const piece = document.createElement("div");
+          const size = Math.random() * 8 + 6; // 6..14
+          piece.style.position = "fixed";
+          piece.style.left = Math.random() * 100 + "vw";
+          piece.style.top = "-10px";
+          piece.style.width = size + "px";
+          piece.style.height = size + "px";
+          piece.style.background = `hsl(${Math.random() * 360},85%,65%)`;
+          piece.style.transform = `rotate(${Math.random() * 360}deg)`;
+          piece.style.opacity = "0.95";
+          piece.style.zIndex = 999;
+          piece.style.pointerEvents = "none";
+          fx.appendChild(piece);
+          const fall = 60 + Math.random() * 60; // 60..120 viewport heights
+          const drift = Math.random() * 40 - 20; // -20..20vw
+          piece.animate(
+            [
+              { transform: `translate(0,0) rotate(0deg)`, opacity: 1 },
+              {
+                transform: `translate(${drift}vw, ${fall}vh) rotate(${
+                  720 * Math.random()
+                }deg)`,
+                opacity: 0.9,
+              },
+            ],
+            {
+              duration: 900 + Math.random() * 1200,
+              easing: "cubic-bezier(.2,.7,.2,1)",
+              fill: "forwards",
+            }
+          );
+          setTimeout(() => piece.remove(), duration + 1500);
+        }
+        // Heart burst
+        for (let i = 0; i < 18; i++) {
+          const h = document.createElement("div");
+          h.className = "heart";
+          h.style.left = 45 + Math.random() * 10 + "%";
+          h.style.top = 50 + Math.random() * 10 + "%";
+          h.style.background = "rgba(255,77,141,.35)";
+          h.style.animationDuration = 1.6 + Math.random() * 0.8 + "s";
+          document.body.appendChild(h);
+          setTimeout(() => h.remove(), 2500);
+        }
+      }
+
+      function spawnBackgroundHearts() {
+        // ambient slow hearts
+        const count = 10;
+        for (let i = 0; i < count; i++) {
+          const h = document.createElement("div");
+          h.className = "heart";
+          const delay = Math.random() * 6;
+          const dur = 10 + Math.random() * 12;
+          const left = Math.random() * 100;
+          const scale = 0.6 + Math.random() * 0.9;
+          h.style.left = left + "%";
+          h.style.opacity = 0.25 + Math.random() * 0.25;
+          h.style.transform = `rotate(45deg) scale(${scale})`;
+          h.style.animationDuration = dur + "s";
+          h.style.animationDelay = delay + "s";
+          bgHearts.appendChild(h);
+        }
+      }
+
+      // ======== Events ========
+      // No button teases: move on hover (desktop) and click increments counter
+      function repositionNo() {
+        const rect = intro.getBoundingClientRect();
+        const x = Math.random() * (rect.width - 96);
+        const y = Math.random() * (rect.height - 48);
+        noBtn.style.position = "relative";
+        noBtn.style.left =
+          Math.max(-40, Math.min(40, x - rect.width / 2)) + "px";
+        noBtn.style.top = Math.max(-20, Math.min(20, y - 40)) + "px";
+      }
+
+      noBtn.addEventListener("mouseenter", () => repositionNo());
+      noBtn.addEventListener("touchstart", () => repositionNo(), {
+        passive: true,
+      });
+      noBtn.addEventListener("click", () => {
+        noClicks++;
+        noBtn.animate(
+          [
+            { transform: "translateY(0)" },
+            { transform: "translateY(-6px)" },
+            { transform: "translateY(0)" },
+          ],
+          { duration: 180 }
+        );
+        if (noClicks >= 3) {
+          alert("parahh gamau maafin akuuu");
+          noClicks = 0; // reset so it can happen again if she insists 😜
+        }
+      });
+
+      yesBtn.addEventListener("click", () => {
+        spawnConfetti();
+        intro.classList.add("hidden");
+        deck.classList.remove("hidden");
+        updateCard();
+        card.classList.add("fade-slide-in");
+      });
+
+      prev.addEventListener("click", () => {
+        if (idx > 0) animateSwap(idx - 1);
+      });
+
+      next.addEventListener("click", () => {
+        if (idx < messages.length - 1) {
+          animateSwap(idx + 1);
+        } else {
+          // We're at the last message, show final surprise
+          showFinalSurprise();
+        }
+      });
+
+      bgmBtn.addEventListener("click", async () => {
+        try {
+          if (bgm.paused) {
+            await bgm.play();
+            bgmBtn.textContent = "Pause";
+            musicState.textContent = "Music: On";
+          } else {
+            bgm.pause();
+            bgmBtn.textContent = "Play";
+            musicState.textContent = "Music: Off";
+          }
+        } catch (e) {
+          console.log(e);
+        }
+      });
+
+      // Kick off ambient hearts
+      spawnBackgroundHearts();
+    </script>
+  </body>
+</html>
